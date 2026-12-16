@@ -178,6 +178,23 @@ button,.btn,.tabs button,.filters button,.proto a,.nav nav a,.chips span,.tags l
 .rit{padding:14px 14px 20px}
 .dmark{padding:0 20px}
 }
+
+/* rituais: paleta fixa clara com texto escuro em qualquer tema */
+.rituais{background:#eef3e2!important;color:#1c2a1a;--card:#fff;--ink:#1c2a1a;--mut:#4a5a46;--soft:#e4ecd2;--deep:#2f4a2a;--ok:#3f7d3a}
+.rituais h2{color:#2f4a2a}.rituais .ritHead p{color:#4a5a46}.rituais .chips span{color:#2f4a2a;border-color:#2f4a2a66}.rit h3{color:#1c2a1a}.tags li{color:#1c2a1a}
+.wave path{fill:#eef3e2!important}
+/* sacola flutuante */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:35;width:60px;height:60px;border-radius:50%;padding:0;background:#2f4a2a;color:#fff;box-shadow:0 12px 28px #0005;display:grid;place-items:center}
+.fab svg{width:28px;height:28px}.fab i{position:absolute;top:-2px;right:-2px;min-width:24px;height:24px;border-radius:12px;background:#cfdc8a;color:#1c2a1a;font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px;border:2px solid #2f4a2a}
+.fab:not(.has) i{background:#fff;opacity:.85}.fab.pop{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.fab.pop{animation:none}}
+.fab[hidden]{display:none}
+@media(max-width:600px){.toast{bottom:92px;max-width:calc(100% - 110px);left:16px;transform:none}}
+/* modal de quantidade */
+.qm{width:min(420px,92%)}.qmTop{display:flex;gap:14px;align-items:center;margin-bottom:6px}.qmTop img{width:84px;height:84px;object-fit:cover;border-radius:14px;flex:none}.qmTop h3{margin:0 0 4px;font-size:18px}
+.qmRow{display:flex;gap:10px;align-items:center}.qmRow input{text-align:center;font-weight:700;font-size:18px;max-width:90px}.qb{width:48px;min-height:48px;padding:0;font-size:22px;background:var(--soft);color:var(--ink)}
+.qmTot{font-weight:600;margin:14px 0}.qmAct{display:flex;gap:10px}.qmAct button:last-child{flex:1}
+@media(max-width:600px){.qm{inset:auto 0 0 0;top:auto;width:100%;margin:0;border-radius:22px 22px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}.qmTop{text-align:left}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -311,6 +328,10 @@ button,.btn,.tabs button,.filters button,.proto a,.nav nav a,.chips span,.tags l
 <div id="cartLines" style="flex:1;margin:12px 0"></div><div id="cartTot"></div></aside>
 <div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="ckT"></div>
 <div class="toast" id="toast"></div>
+<button class="fab" id="fab" aria-label="Abrir sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><i id="fabCount">0</i></button>
+<div class="modal qm" id="qm" role="dialog" aria-modal="true" aria-labelledby="qmT"><div class="qmTop"><img id="qmImg" alt=""><div><h3 id="qmT"></h3><div class="price" id="qmPrice"></div></div></div>
+<label for="qmN">Quantidade</label><div class="qmRow"><button type="button" class="qb" id="qmMinus" aria-label="Diminuir">−</button><input id="qmN" type="number" min="1" max="99" value="1" inputmode="numeric"><button type="button" class="qb" id="qmPlus" aria-label="Aumentar">+</button></div>
+<p class="qmTot" id="qmTot"></p><div class="qmAct"><button type="button" class="ghost" id="qmX">Cancelar</button><button type="button" id="qmOk">Adicionar à sacola</button></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada do produto"><img id="lbImg" alt=""><p id="lbCap"></p><button class="sm" id="lbX">Fechar</button></div>
 
 <script>
@@ -366,7 +387,11 @@ return '<svg viewBox="0 0 100 120" aria-hidden="true">'+g+sh+m+(s==='bar'?'<text
 function renderCat(){const cats=['Todos',...new Set(P.map(p=>p.c))];
 $('#filters').innerHTML=cats.map(c=>'<button class="sm '+(c===filt?'':'ghost')+'" data-f="'+c+'">'+c+'</button>').join('');
 $('#grid').innerHTML=P.filter(p=>filt==='Todos'||p.c===filt).map(p=>'<div class="prod"><div class="ph"><img src="'+p.img+'" alt="'+p.n+'" loading="lazy" onerror="this.replaceWith(this.nextElementSibling.content.cloneNode(true))"><template>'+ico(p.s)+'</template></div><h3>'+p.n+'</h3><div class="price">'+brl(p.p)+'</div><div class="pix">'+brl(p.p*.76)+' no Pix</div><button class="sm" data-add="'+p.id+'">Adicionar</button></div>').join('')}
-function renderCart(){const ids=Object.keys(cart);$('#cartCount').textContent=ids.reduce((a,i)=>a+cart[i],0);
+let qId=null;
+function qTot(){const p=P.find(x=>x.id===qId),q=Math.max(1,parseInt($('#qmN').value)||1);$('#qmTot').textContent='Total: '+brl(p.p*q)+' · '+brl(p.p*q*.76)+' no Pix'}
+function qOpen(id){qId=id;const p=P.find(x=>x.id===id);$('#qmImg').src=p.img;$('#qmT').textContent=p.n;$('#qmPrice').textContent=brl(p.p);$('#qmN').value=cart[id]?1:1;qTot();$('#qm').classList.add('on');$('#dim').classList.add('on');setTimeout(()=>$('#qmOk').focus(),50)}
+function qClose(){$('#qm').classList.remove('on');if(!$('#checkout').classList.contains('on')&&!$('#drawer').classList.contains('on'))$('#dim').classList.remove('on')}
+function renderCart(){const ids=Object.keys(cart),cnt=ids.reduce((a,i)=>a+cart[i],0);$('#cartCount').textContent=cnt;$('#fabCount').textContent=cnt;$('#fab').classList.toggle('has',cnt>0);if(cnt){const f=$('#fab');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}
 $('#cartLines').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id===i);return '<div class="line"><span>'+p.n+'<br><small class="note">'+brl(p.p)+'</small></span><div class="qty"><button data-q="'+i+'" data-d="-1" aria-label="Menos">−</button>'+cart[i]+'<button data-q="'+i+'" data-d="1" aria-label="Mais">+</button></div></div>'}).join(''):'<p class="note">Sua sacola está vazia.</p>';
 const t=ids.reduce((a,i)=>a+P.find(x=>x.id===i).p*cart[i],0);
 $('#cartTot').innerHTML=ids.length?'<p><b>Total: '+brl(t)+'</b><br><span class="pix">'+brl(t*.76)+' no Pix</span></p><button id="goCk" style="width:100%">Finalizar e pagar</button>':''}
@@ -408,7 +433,7 @@ h+='<div class="ev"><div class="order"><div class="hd"><b>'+o.id+' · '+brl(tot(
 $('#mBody').innerHTML=h+'</div>'}
 
 function route(){const v=(location.hash||'#site').slice(1);const known=['site','representante','matriz'];const view=known.includes(v)?v:'site';
-document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));document.querySelectorAll('.proto a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));$('#fab').hidden=view!=='site';document.querySelectorAll('.proto a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
 if(view==='representante')renderRep();if(view==='matriz')renderM();
 const rb=$('#refbar');rb.hidden=!ref;if(ref)rb.textContent='Você está comprando pelo link de '+repById(ref).nome+' · avo3.com.br/r/'+repById(ref).slug}
 window.addEventListener('hashchange',route);
@@ -417,7 +442,11 @@ document.addEventListener('click',e=>{const zi=e.target.closest('.prod .ph img')
 const b=e.target.closest('button,a');if(!b)return;
 if(b.dataset.scroll!==undefined){e.preventDefault();const id=b.getAttribute('href');if(!location.hash.startsWith('#site')&&location.hash)location.hash='site';setTimeout(()=>$(id)?.scrollIntoView({behavior:'smooth'}),30);return}
 if(b.dataset.f){filt=b.dataset.f;renderCat()}
-if(b.dataset.add){cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;renderCart();toast('Adicionado à sacola')}
+if(b.dataset.add){qOpen(b.dataset.add)}
+if(b.id==='fab')openCart(true);
+if(b.id==='qmMinus'||b.id==='qmPlus'){const n=$('#qmN');n.value=Math.min(99,Math.max(1,(+n.value||1)+(b.id==='qmPlus'?1:-1)));qTot()}
+if(b.id==='qmX')qClose();
+if(b.id==='qmOk'){const q=Math.min(99,Math.max(1,parseInt($('#qmN').value)||1));cart[qId]=(cart[qId]||0)+q;renderCart();qClose();toast(q+'x '+P.find(p=>p.id===qId).n+' na sacola')}
 if(b.dataset.q){const k=b.dataset.q;cart[k]+=+b.dataset.d;if(cart[k]<=0)delete cart[k];renderCart()}
 if(b.id==='openCart')openCart(true);if(b.id==='closeCart')openCart(false);
 if(b.id==='goCk')checkout('form');if(b.id==='ckX')closeCk();
@@ -429,8 +458,9 @@ if(b.dataset.upd){const o=S.orders.find(x=>x.id===b.dataset.upd),ns=$('#s'+o.id)
 if(ns===o.st&&obs===(o.obs||'')){toast('Nada mudou neste pedido');return}
 o.st=ns;o.obs=obs;if(o.rep)S.notifs.push({rep:o.rep,t:Date.now(),lida:false,msg:'Pedido '+o.id+': status alterado para "'+ST[ns]+'".'+(obs?' '+obs:'')});
 save();renderM();toast(o.rep?'Status salvo · '+repById(o.rep).nome+' foi notificada':'Status salvo')}});
-$('#dim').addEventListener('click',()=>{openCart(false);closeCk()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){openCart(false);closeCk();$('#lb').classList.remove('on')}});
+$('#dim').addEventListener('click',()=>{openCart(false);closeCk();qClose()});
+$('#qmN').addEventListener('input',qTot);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openCart(false);closeCk();qClose();$('#lb').classList.remove('on')}});
 document.addEventListener('change',e=>{const s=e.target;if(s.id==='repSel'){curRep=s.value;renderRep()}
 if(s.dataset.desp){const o=S.orders.find(x=>x.id===s.dataset.desp);o.desp=s.value;save();toast(s.value?'Despacho definido: '+(s.value==='ponte'?'ponte (seu endereço)':'direto ao cliente'):'Despacho em aberto')}});
 document.addEventListener('submit',e=>{e.preventDefault();
